@@ -285,6 +285,7 @@
                     </div>
                     <div class="flex flex-wrap gap-2">
                       <button
+                        v-if="hasSolution(question)"
                         type="button"
                         class="inline-flex items-center justify-center gap-2 rounded-md border border-cyan-200 bg-white px-4 py-2 text-sm font-semibold text-cyan-700 transition hover:bg-cyan-50"
                         @click="toggleSolution(question.id)"
@@ -302,7 +303,7 @@
                     </div>
                   </div>
 
-                  <div v-show="solutionOpen[question.id]" class="mt-4 rounded-lg border border-cyan-100 bg-cyan-50 p-4">
+                  <div v-if="hasSolution(question)" v-show="solutionOpen[question.id]" class="mt-4 rounded-lg border border-cyan-100 bg-cyan-50 p-4">
                     <p class="mb-2 text-sm font-bold text-cyan-800">Lời giải chi tiết</p>
                     <div class="text-sm leading-7 text-slate-800" v-html="renderMath(question.solution)"></div>
                     <div v-if="question.type === 'essay' && question.correctAnswer" class="mt-4 rounded-md bg-white p-3">
@@ -457,8 +458,8 @@
           </section>
 
           <label class="block">
-            <span class="text-sm font-semibold text-slate-700">Lời giải chi tiết</span>
-            <textarea v-model.trim="form.solution" required rows="5" class="mt-2 w-full resize-y rounded-md border border-cyan-200 px-3 py-3 text-sm leading-6 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100" placeholder="Giải thích chi tiết, có thể chứa $LaTeX$"></textarea>
+            <span class="text-sm font-semibold text-slate-700">Lời giải chi tiết <span class="font-normal text-slate-500">(tùy chọn)</span></span>
+            <textarea v-model.trim="form.solution" rows="5" class="mt-2 w-full resize-y rounded-md border border-cyan-200 px-3 py-3 text-sm leading-6 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100" placeholder="Giải thích chi tiết, có thể chứa $LaTeX$ (để trống nếu không cần)"></textarea>
           </label>
         </div>
 
@@ -783,11 +784,20 @@ function checkAnswer(question) {
     }
   }
 
+  const hasDetailedSolution = hasSolution(question);
   results[question.id] = {
     correct,
-    message: correct ? "Chính xác. Lời giải đã được mở để bạn đối chiếu." : "Chưa đúng. Xem lời giải chi tiết bên dưới để rà lại."
+    message: correct
+      ? hasDetailedSolution
+        ? "Chính xác. Lời giải đã được mở để bạn đối chiếu."
+        : "Chính xác."
+      : hasDetailedSolution
+        ? "Chưa đúng. Xem lời giải chi tiết bên dưới để rà lại."
+        : "Chưa đúng."
   };
-  solutionOpen[question.id] = true;
+  if (hasDetailedSolution) {
+    solutionOpen[question.id] = true;
+  }
 }
 
 function hasAnswer(question, response) {
@@ -796,6 +806,10 @@ function hasAnswer(question, response) {
   }
 
   return String(response ?? "").trim().length > 0;
+}
+
+function hasSolution(question) {
+  return Boolean(String(question?.solution ?? "").trim());
 }
 
 function toggleSolution(questionId) {

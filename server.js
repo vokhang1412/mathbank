@@ -94,7 +94,6 @@ function validateQuestion(question) {
   if (!question.grade) missing.push("grade");
   if (!question.chapter) missing.push("chapter");
   if (!question.question) missing.push("question");
-  if (!question.solution) missing.push("solution");
 
   if (question.type === "multiple-choice") {
     if (question.options.length < 2) missing.push("options");
