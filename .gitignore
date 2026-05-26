@@ -2,4 +2,3 @@ package-lock.json
 node_modules/
 dist/
 installer/
-START_MATH_BANK.bat

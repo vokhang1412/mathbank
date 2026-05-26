@@ -2,21 +2,14 @@ const cors = require("cors");
 const crypto = require("crypto");
 const express = require("express");
 const fs = require("fs/promises");
-const fsSync = require("fs");
 const path = require("path");
 
 const app = express();
 const PORT = 3000;
-const BASE_DIR = process.pkg ? path.dirname(process.execPath) : __dirname;
-const QUESTIONS_FILE = path.join(BASE_DIR, "questions.json");
-const FRONTEND_DIST = path.join(__dirname, "frontend", "dist");
-const HAS_FRONTEND_DIST = fsSync.existsSync(FRONTEND_DIST);
+const QUESTIONS_FILE = path.join(__dirname, "questions.json");
 
 app.use(cors());
 app.use(express.json({ limit: "20mb" }));
-if (HAS_FRONTEND_DIST) {
-  app.use(express.static(FRONTEND_DIST));
-}
 
 async function ensureQuestionsFile() {
   try {
@@ -198,15 +191,6 @@ app.delete("/api/questions/:id", async (req, res) => {
     res.status(500).json({ message: "Cannot delete question from questions.json." });
   }
 });
-
-if (HAS_FRONTEND_DIST) {
-  app.get("*", (req, res, next) => {
-    if (req.path.startsWith("/api")) {
-      return next();
-    }
-    res.sendFile(path.join(FRONTEND_DIST, "index.html"));
-  });
-}
 
 const server = app.listen(PORT, () => {
   console.log(`Math question bank API is running at http://localhost:${PORT}`);
