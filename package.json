@@ -1,0 +1,25 @@
+{
+  "name": "math-bank-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Express API for the math question bank.",
+  "main": "server.js",
+  "bin": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build:frontend": "npm --prefix frontend run build",
+    "package:exe": "npm run build:frontend && pkg . --targets node18-win-x64 --output dist/math-bank.exe"
+  },
+  "pkg": {
+    "assets": [
+      "frontend/dist/**/*"
+    ]
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.3"
+  },
+  "devDependencies": {
+    "pkg": "^5.8.1"
+  }
+}
